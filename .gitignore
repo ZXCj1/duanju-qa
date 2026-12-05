@@ -1,0 +1,7 @@
+node_modules/
+output/
+output_*/
+config.json
+.DS_Store
+*.zip
+*.log

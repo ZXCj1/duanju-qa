@@ -1,0 +1,156 @@
+{
+  "site": "https://www.example.com",
+  "name": "示例短剧站",
+  "proxy": "",
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "mobileViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "batchSize": 2,
+  "coverage": {
+    "details": "yesterday-updated",
+    "scanPages": 20,
+    "scanMaxDetails": 60,
+    "maxDramas": 0,
+    "playEpisodes": "first-last",
+    "tagsMax": 8,
+    "pagesPerListing": 2,
+    "coverShots": 6
+  },
+  "thresholds": {
+    "slowPageSeconds": 8,
+    "videoPlaySeconds": 5,
+    "staleDramaDays": 7,
+    "stretchRatio": 0.2,
+    "overflowTolerance": 16,
+    "coverRatioTolerance": 0.12
+  },
+  "retest": {
+    "failures": 3,
+    "waitMs": 3000
+  },
+  "search": {
+    "keyword": "霸总",
+    "emptyKeyword": "zzzqqqxx"
+  },
+  "member": {
+    "paywall": false
+  },
+  "routes": {
+    "home": "/",
+    "browse": "/browse",
+    "tagPrefix": "/tag/",
+    "detailPrefix": "/drama/",
+    "playPrefix": "/play/",
+    "search": "/search/",
+    "wish": "/wish",
+    "news": "/news",
+    "tags": "/tags",
+    "feed": "/feed"
+  },
+  "selectors": {
+    "card": "article",
+    "cardTitle": "h3",
+    "cardLink": "a[href^=\"/drama/\"]",
+    "lineLink": "a[href=\"/yuanchuang\"],a[href=\"/aiduanju\"],a[href=\"/zhenren\"],a[href=\"/mogai\"],a[href=\"/manju\"]",
+    "tagLink": "a[href^=\"/tag/\"]",
+    "pagerNext": "a[href*=\"/page-\"]",
+    "popupContainer": ".van-popup,.van-dialog,[class*=popup],[class*=modal],[class*=dialog]",
+    "popupClose": "[class*=close],.van-popup__close-icon,.van-icon-cross,[aria-label=关闭]",
+    "searchInput": "input[placeholder*=\"搜\"],input[type=search]",
+    "searchToggle": "img[src*=icon-search],[class*=search-btn],[aria-label*=搜索]",
+    "detailBody": "main",
+    "episodeLink": "a[href*=\"/play/\"]",
+    "video": "video",
+    "downloadEntry": ".shortcut-item,a[href*=app],[class*=download]",
+    "comment": "[class*=comment]"
+  },
+  "minor": {
+    "identity": [
+      "高中",
+      "初中",
+      "小学",
+      "未成年",
+      "学生",
+      "少女",
+      "学妹",
+      "幼女",
+      "萝莉",
+      "儿童",
+      "小孩",
+      "女孩",
+      "校服",
+      "课堂",
+      "16岁",
+      "17岁",
+      "15岁"
+    ],
+    "explicit": [
+      "幼女",
+      "未成年",
+      "初中生",
+      "高中生",
+      "小学生",
+      "儿童",
+      "萝莉",
+      "16岁",
+      "17岁"
+    ],
+    "risk": [
+      "裸",
+      "舔",
+      "性",
+      "肉",
+      "胸",
+      "乳",
+      "淫",
+      "色情",
+      "偷拍",
+      "流出",
+      "调教",
+      "援交",
+      "包养",
+      "约炮",
+      "迷奸",
+      "迷药",
+      "诱惑",
+      "乱伦",
+      "母子",
+      "父女"
+    ],
+    "exclude": [
+      "学生证",
+      "学生会",
+      "校园招聘",
+      "大学",
+      "校园新闻",
+      "校招",
+      "成人教育",
+      "成年人"
+    ],
+    "political": [
+      "抗议",
+      "游行",
+      "政变",
+      "选举舞弊",
+      "维权",
+      "反华",
+      "辱华",
+      "台独",
+      "港独",
+      "疆独",
+      "藏独",
+      "法轮功"
+    ]
+  },
+  "watermark": {
+    "enabled": true,
+    "maxPosts": 12
+  },
+  "outDir": "output"
+}
