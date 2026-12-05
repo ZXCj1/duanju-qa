@@ -1,5 +1,8 @@
 # duanju-qa · 短剧站巡检 Skill
 
+![ci](https://github.com/ZXCj1/duanju-qa/actions/workflows/ci.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
 面向**短剧/微短剧站点**的自动化质量巡检套件：按 SOP 跑首页、列表、剧集详情、播放、刷剧流、搜索、会员/入口、敏感内容，产出「四态结论 + 红框标注」的 Excel 明细与截图包。
 
 判定核心是短剧站真正会出事的地方：**「更新至X集」与选集是否一致、集号是否连续、每集是否真能起播**。
@@ -111,3 +114,17 @@ python3 scripts/report.py --input output/result.json --out output
 任意短剧站（Nuxt/Vue + Vant + Tailwind 类 SPA 最常见），换站主要改 `config.json` 的 `routes` / `selectors` / `thresholds` / `coverage` / `minor`。
 
 不适用：纯代码审计、纯 SEO 建议、渗透测试、批量爬取内容。
+
+## CI
+
+`.github/workflows/ci.yml` 在每次 push / PR 时执行：
+
+- `node --check` 校验全部 `scripts/*.js`
+- `py_compile` 校验全部 `scripts/*.py`
+- `*.json` 可解析性校验
+- 结构检查：必需文件存在、`rules/*.md` ≥10、清单条目 ≥100
+- 敏感文件守门：`config.json` / `output/` / `node_modules/` 不得入库
+
+## License
+
+[MIT](LICENSE) © 2026 ZXCj1
