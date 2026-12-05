@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    name: 语法与结构检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JS 语法（node --check）
+        run: |
+          fail=0
+          for f in scripts/*.js; do
+            echo "checking $f"
+            node --check "$f" || fail=1
+          done
+          exit $fail
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Python 语法（py_compile）
+        run: |
+          python -m py_compile scripts/*.py
+          echo "python ok"
+
+      - name: JSON 配置校验
+        run: |
+          python - <<'PY'
+          import json, glob, sys
+          files = glob.glob('*.json') + glob.glob('**/*.json', recursive=True)
+          seen = set()
+          for f in files:
+              if f in seen:
+                  continue
+              seen.add(f)
+              if f.startswith('node_modules/'):
+                  continue
+              try:
+                  json.load(open(f, encoding='utf-8'))
+                  print('ok', f)
+              except Exception as e:
+                  print('FAIL', f, e)
+                  sys.exit(1)
+          PY
+
+      - name: 必需文件与规模检查
+        run: |
+          set -e
+          test -f SKILL.md
+          test -f README.md
+          test -f config.example.json
+          test -f templates/checklist.md
+          test -d rules
+          test -d scripts
+          rules=$(ls rules/*.md | wc -l)
+          echo "rules: $rules"
+          test "$rules" -ge 10
+          items=$(grep -cE '^\| *[0-9]+ *\|' templates/checklist.md || true)
+          echo "checklist items: $items"
+          test "$items" -ge 100
+          echo "structure ok"
+
+      - name: 禁止提交敏感文件
+        run: |
+          set -e
+          if git ls-files | grep -qE '(^|/)config\.json$'; then echo "config.json 不应入库"; exit 1; fi
+          if git ls-files | grep -qE '(^|/)output/'; then echo "output/ 不应入库"; exit 1; fi
+          if git ls-files | grep -qE 'node_modules/'; then echo "node_modules 不应入库"; exit 1; fi
+          echo "no sensitive files"
