@@ -15,16 +15,30 @@ from PIL import Image, ImageDraw, ImageFont
 ap = argparse.ArgumentParser()
 ap.add_argument('--in', dest='inp', default='output/wm')
 ap.add_argument('--out', dest='out', default='output')
-ap.add_argument('--font', default='/System/Library/Fonts/Hiragino Sans GB.ttc')
+ap.add_argument('--font', default=None)
 a = ap.parse_args()
 
 idx_path = os.path.join(a.inp, 'index.json')
 data = json.load(open(idx_path, encoding='utf-8'))
 SHOTS = os.path.join(a.out, 'shots')
 os.makedirs(SHOTS, exist_ok=True)
-try:
-    ft = ImageFont.truetype(a.font, 16)
-except Exception:
+_cands = ([a.font] if a.font else []) + [
+    '/System/Library/Fonts/Hiragino Sans GB.ttc',
+    '/System/Library/Fonts/PingFang.ttc',
+    'C:/Windows/Fonts/msyh.ttc',
+    'C:/Windows/Fonts/simhei.ttf',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',
+]
+ft = None
+for _p in _cands:
+    try:
+        if _p and os.path.exists(_p):
+            ft = ImageFont.truetype(_p, 16)
+            break
+    except Exception:
+        continue
+if ft is None:
     ft = ImageFont.load_default()
 
 REGIONS = ('tl', 'tr', 'bl', 'br', 'bc')

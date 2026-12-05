@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
+const ENV = require('./env');
 const { execFile, execFileSync } = require('child_process');
 
 const argv = process.argv.slice(2);
@@ -103,16 +104,13 @@ function headUrl(url) {
 }
 
 (async () => {
-  const browser = await puppeteer.launch({
-    executablePath: CFG.chrome || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    headless: 'new',
-    args: [
-      ...(CFG.proxy ? ['--proxy-server=' + CFG.proxy] : []),
-      '--no-sandbox', '--disable-dev-shm-usage', '--mute-audio', '--autoplay-policy=no-user-gesture-required',
-      '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36'
-    ],
-    defaultViewport: CFG.viewport || { width: 1440, height: 900 }
-  });
+  const launchOpts = ENV.launchOptions(CFG, [
+    ...(CFG.proxy ? ['--proxy-server=' + CFG.proxy] : []),
+    '--autoplay-policy=no-user-gesture-required',
+    '--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36'
+  ]);
+  console.log('· 浏览器：' + launchOpts.executablePath);
+  const browser = await puppeteer.launch(launchOpts);
   const page = await browser.newPage();
   const netErrors = [];
   const IGNORE_NET = /googletagmanager|google-analytics|gtag\/js|doubleclick|yandex|metrika|facebook|sentry|clarity|hotjar|beacon/i;
@@ -226,7 +224,7 @@ function headUrl(url) {
     const out = {};
     for (const u of urls.slice(0, 10)) {
       try {
-        const args = ['-sS', '-o', '/dev/null', '-m', '20', '-A', 'Mozilla/5.0',
+        const args = ['-sS', '-o', ENV.devNull, '-m', '20', '-A', 'Mozilla/5.0',
           '-w', '%{http_code}|%{size_download}', '-D', '-'];
         if (CFG.proxy) args.unshift('-x', CFG.proxy);
         args.push(u);
@@ -285,7 +283,7 @@ function headUrl(url) {
       out.push({
         i, href, key, title: (tEl.textContent || '').trim().slice(0, 60),
         text: (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160),
-        line: (h.textContent || '').match(/(原创|AI短剧|真人短剧|AI魔改|AI漫剧)/) ? (h.textContent || '').match(/(原创|AI短剧|真人短剧|AI魔改|AI漫剧)/)[1] : '',
+        line: (h.textContent || '').match(/(橙果原创|AI短剧|真人短剧|AI魔改|AI漫剧)/) ? (h.textContent || '').match(/(橙果原创|AI短剧|真人短剧|AI魔改|AI漫剧)/)[1] : '',
         eps: (() => { const m = (h.textContent || '').match(/更新至\s*(\d+)\s*集/); return m ? +m[1] : null; })(),
         status: /已完结/.test(h.textContent || '') ? '已完结' : (/连载中/.test(h.textContent || '') ? '连载中' : ''),
         heat: (() => { const m = (h.textContent || '').match(/([\d.]+(?:万|亿)?)\s*热度/); return m ? m[1] : ''; })(),
@@ -1173,7 +1171,7 @@ function headUrl(url) {
       const vis = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).display !== 'none'; };
       const body = document.body.innerText || '';
       const epM = body.match(/更新至\s*(\d+)\s*集/) || body.match(/(?:共|全)\s*(\d+)\s*集/);
-      const lineM = body.match(/(原创|真人短剧|AI短剧|AI魔改|魔改|AI漫剧|漫剧)短剧详情/) || body.match(/(真人短剧|AI短剧|AI魔改|AI漫剧)短剧/);
+      const lineM = body.match(/(橙果原创|原创|真人短剧|AI短剧|AI魔改|魔改|AI漫剧|漫剧)短剧详情/) || body.match(/(橙果原创|真人短剧|AI短剧|AI魔改|AI漫剧)短剧/);
       const upd = body.match(/更新时间[:：]\s*([\d]{4}-[\d]{2}-[\d]{2}[ T]?[\d:]*)/);
       const heat = body.match(/([\d.]+(?:万|亿)?)\s*热度/);
       const epLinks = [...document.querySelectorAll('a[href*="/play/"]')].filter(vis)
@@ -1227,7 +1225,7 @@ function headUrl(url) {
     });
     // 2.6 内容线一致
     const normLine = x => {
-      const m = { 'AI魔改': '魔改', 'AI漫剧': '漫剧', '真人短剧': '真人' };
+      const m = { '橙果原创': '原创', 'AI魔改': '魔改', 'AI漫剧': '漫剧', '真人短剧': '真人' };
       const v = String(x || '').trim();
       return m[v] || v.replace(/短剧$/, '');
     };
@@ -1597,7 +1595,7 @@ function headUrl(url) {
     tg: footer.links.filter(l => /telegram|t\.me/i.test(l.h) || /TG|电报/.test(l.t)),
     x: footer.links.filter(l => /x\.com|twitter/i.test(l.h) || /^X$/i.test(l.t)),
     mail: footer.links.filter(l => /^mailto:/.test(l.h)),
-    alt: footer.links.filter(l => /备用|地址|回家|主站|发布/.test(l.t))
+    alt: footer.links.filter(l => /备用|地址|回家|主站|发布/.test(l.t) || /chengguo\d*\.(com|co)/i.test(l.h))
   };
   if (socials.tg.length) {
     const r = await headUrl(socials.tg[0].h);
@@ -1773,7 +1771,7 @@ function headUrl(url) {
       for (const c of pyCands) { try { execFileSync(c, ['-c', 'import PIL'], { stdio: 'ignore' }); py = c; break; } catch (e) { } }
       console.log('\n· 封面水印取证：' + urls.length + ' 部');
       try {
-        execFileSync('node', [path.join(skillDir, 'scripts', 'watermark_shots.js'), '--config', cfgPath, '--urls', path.join(OUT, 'wm_urls.json'), '--out', OUT], { stdio: 'inherit', env: process.env });
+        execFileSync(process.execPath, [path.join(skillDir, 'scripts', 'watermark_shots.js'), '--config', cfgPath, '--urls', path.join(OUT, 'wm_urls.json'), '--out', OUT], { stdio: 'inherit', env: process.env });
         execFileSync(py, [path.join(skillDir, 'scripts', 'watermark_sheet.py'), '--in', path.join(OUT, 'wm'), '--out', OUT], { stdio: 'inherit', env: process.env });
         execFileSync(py, [path.join(skillDir, 'scripts', 'watermark_apply.py'), path.join(OUT, 'result.json'), OUT], { stdio: 'inherit', env: process.env });
       } catch (e) { console.log('· 水印步骤失败（跳过，不影响主报告）：' + String(e.message || e).slice(0, 100)); }

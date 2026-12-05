@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
+const ENV = require('./env');
 
 const argv = process.argv.slice(2);
 const argOf = (k, d) => { const i = argv.indexOf('--' + k); return i > -1 && argv[i + 1] ? argv[i + 1] : d; };
@@ -60,12 +61,10 @@ function urlOf(it) {
 }
 
 (async () => {
-  const browser = await puppeteer.launch({
-    executablePath: CFG.chrome || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    headless: 'new',
-    args: [...(CFG.proxy ? ['--proxy-server=' + CFG.proxy] : []), '--no-sandbox', '--disable-dev-shm-usage', '--mute-audio', '--autoplay-policy=no-user-gesture-required'],
-    defaultViewport: CFG.viewport || { width: 1440, height: 900 }
-  });
+  const browser = await puppeteer.launch(ENV.launchOptions(CFG, [
+    ...(CFG.proxy ? ['--proxy-server=' + CFG.proxy] : []),
+    '--autoplay-policy=no-user-gesture-required'
+  ]));
   const page = await browser.newPage();
   await page.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36');
   let done = 0;

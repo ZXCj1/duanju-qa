@@ -11,11 +11,46 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.drawing.image import Image as XLImage
 
+try:  # Windows 控制台默认 GBK，避免 print 中文报错
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--input', default='output/result.json')
 ap.add_argument('--out', default='output')
-ap.add_argument('--font', default='/System/Library/Fonts/Hiragino Sans GB.ttc')
+ap.add_argument('--font', default=None, help='中文字体路径；不填则按平台自动探测')
 a = ap.parse_args()
+
+FONT_CANDIDATES = [
+    # macOS
+    '/System/Library/Fonts/Hiragino Sans GB.ttc',
+    '/System/Library/Fonts/PingFang.ttc',
+    '/System/Library/Fonts/STHeiti Medium.ttc',
+    # Windows
+    'C:/Windows/Fonts/msyh.ttc',
+    'C:/Windows/Fonts/msyhbd.ttc',
+    'C:/Windows/Fonts/simhei.ttf',
+    'C:/Windows/Fonts/simsun.ttc',
+    # Linux
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+]
+
+
+def pick_font(user):
+    for p in ([user] if user else []) + FONT_CANDIDATES:
+        try:
+            if p and os.path.exists(p):
+                return p
+        except Exception:
+            pass
+    return None
+
+
+FONT_PATH = pick_font(a.font)
+print('字体：', FONT_PATH or '未找到中文字体（回退默认字体，标注可能显示为方块）')
 
 DARK = '1F2733'; GREY = '5B6470'
 thin = Side(style='thin', color='D9DCE1')
@@ -28,14 +63,22 @@ W = [5, 13, 11, 20, 26, 6, 8, 58, 26, 24]
 
 
 def font(sz, bold=False):
-    try:
-        return ImageFont.truetype(a.font, sz, index=2 if bold else 0)
-    except Exception:
-        return ImageFont.load_default()
+    if FONT_PATH:
+        for idx in ((2, 1, 0) if bold else (0, 1, 2)):
+            try:
+                return ImageFont.truetype(FONT_PATH, sz, index=idx)
+            except Exception:
+                continue
+        try:
+            return ImageFont.truetype(FONT_PATH, sz)
+        except Exception:
+            pass
+    return ImageFont.load_default()
 
 
 def safe(x):
-    return ''.join(c for c in str(x) if c not in '\\/:*?"<>|')
+    s = ''.join(c for c in str(x) if c not in '\\/:*?"<>|' and ord(c) >= 32)
+    return s.rstrip(' .')[:80] or 'item'   # Windows 不允许结尾的点/空格
 
 
 data = json.load(open(a.input, encoding='utf-8'))

@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
+const ENV = require('./env');
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf('--' + k); return i > -1 ? argv[i + 1] : d; };
@@ -65,11 +66,9 @@ const dramaId = u => (u.match(/\/drama\/([^/?#]+)/) || [])[1] || u.replace(/[^a-
 
 (async () => {
   fs.mkdirSync(WM, { recursive: true });
-  const browser = await puppeteer.launch({
-    executablePath: CHROME,
-    headless: 'new',
-    args: [...(PROXY ? ['--proxy-server=' + PROXY] : []), '--no-sandbox', '--disable-dev-shm-usage', '--mute-audio']
-  });
+  const browser = await puppeteer.launch(ENV.launchOptions({ ...CFG, chrome: CHROME || CFG.chrome, proxy: PROXY }, [
+    ...(PROXY ? ['--proxy-server=' + PROXY] : [])
+  ]));
   const index = [];
   for (const u of urls) {
     const aid = dramaId(u);

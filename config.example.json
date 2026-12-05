@@ -1,8 +1,8 @@
 {
   "site": "https://www.example.com",
   "name": "示例短剧站",
-  "proxy": "",
-  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "proxy": "http://127.0.0.1:7897",
+  "chrome": "",
   "viewport": {
     "width": 1440,
     "height": 900

@@ -37,6 +37,16 @@ duanju-qa-skill/
     └── watermark_apply.py      # 水印结论合并回 result.json
 ```
 
+## 环境要求
+
+| 依赖 | 版本 / 说明 | Windows | macOS | Linux |
+|---|---|---|---|---|
+| Node.js | ≥ 18 | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `apt install nodejs npm` |
+| 浏览器 | Chrome / Chromium / Edge 任一 | 自动探测 `Program Files`、`%LOCALAPPDATA%`，找不到回退 Edge | 自动探测 `/Applications` | 自动探测 `/usr/bin/google-chrome`、`chromium` |
+| Python | ≥ 3.9 + `openpyxl` + `pillow`（出 Excel 用） | `py -3 -m pip install openpyxl pillow` | `pip3 install openpyxl pillow` | `pip3 install openpyxl pillow` |
+
+> 浏览器路径不用手填：`config.chrome` 留空即自动探测；也可填绝对路径或设环境变量 `CHROME_PATH`。
+
 ## 快速开始
 
 ```bash
@@ -63,6 +73,27 @@ python3 scripts/report.py --input output/result.json --out output
 - `output/<站点>巡检截图_<日期>/`：仅异常与待复核，一图一条（红框 + 标注）+ `索引.csv` + zip
 - `output/result.json`、`checklist.json`（人工复核项）、`scan-log.json`（敏感词命中）、`net-log.json`（失败请求 + 复验）
 - `output/wm/`（封面水印取证）、`watermark_candidates.json`
+
+## Windows 快速开始（PowerShell）
+
+```powershell
+git clone https://github.com/ZXCj1/duanju-qa.git
+cd duanju-qa
+
+npm i puppeteer-core
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install openpyxl pillow
+
+copy config.example.json config.json
+#   编辑 config.json：site / name / proxy（chrome 留空即可）
+
+node scripts\run.js --config config.json
+node scripts\patch_shots.js --config config.json --input output\result.json
+python scripts\report.py --input output\result.json --out output
+```
+
+Windows 已处理：浏览器自动探测（含 Edge 兜底）、空设备 `NUL`、字体自动探测 `msyh.ttc`/`simhei.ttf`/`simsun.ttc`、截图文件名非法字符与结尾点/空格清理、控制台 UTF-8 输出。
 
 ## 常用参数
 

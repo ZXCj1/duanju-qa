@@ -148,7 +148,7 @@ python3 scripts/report.py --input output/result.json --out output
 4. 不得登录、注册、支付、充值、发评论，除非用户明确授权
 5. 不在报告中写入密码、Cookie、Token
 6. 敏感内容只记录命中的词与位置，不复述违规正文
-7. **封面水印归属**：封面/剧照不得出现其他网站的水印（logo/角标/域名/台标）；本站/姊妹站水印（如 example.com、example-cdn.com）允许保留。机检先记「待复核」候选并留存截图，人工看图确认后转「异常」或「正常」；方法与口径见 `rules/detail.md` 附加项
+7. **封面水印归属**：封面/剧照不得出现其他网站的水印（logo/角标/域名/台标）；本站/姊妹站水印（如 chengguo*、chengguoai.com）允许保留。机检先记「待复核」候选并留存截图，人工看图确认后转「异常」或「正常」；方法与口径见 `rules/detail.md` 附加项
 8. 免费站不得虚构付费链路问题；出现付费墙则按 `rules/membership.md` 转为付费站口径
 
 ## 运行方式
@@ -158,7 +158,7 @@ cd duanju-qa
 # 1 安装依赖（只需 puppeteer-core）
 npm i puppeteer-core
 
-# 2 配置：站点/代理/选择器/阈值（复制 config.example.json 后按站修改）
+# 2 配置：站点/代理/选择器/阈值（config.json 已含橙果短剧示例）
 cp config.example.json config.json
 
 # 3 采集（输出 output/result.json + shots/）
@@ -188,6 +188,7 @@ python3 scripts/report.py --input output/result.json --out output
 
 | 键 | 默认 | 说明 |
 |---|---|---|
+| `chrome` | 空 = 自动探测 | **Windows/macOS/Linux 通用**：留空会依次找 Chrome/Chromium/Edge；也可填绝对路径或设 `CHROME_PATH` 环境变量 |
 | `routes` | `/`、`/browse`、`/tag/`、`/feed`、`/drama/`、`/play/`、`/search/` | 路由前缀，用于拼 URL 与判覆盖面（搜索真实路由为 `/search/<关键词>`，`?keyword=` 不生效，须在页面输入框提交） |
 | `selectors.card` | `article` | 列表卡片容器 |
 | `selectors.cardTitle` | `h3` | 卡片剧名 |
@@ -202,6 +203,34 @@ python3 scripts/report.py --input output/result.json --out output
 | `coverage` | `details=yesterday-updated`、`playEpisodes=first-last`、`tagsMax=8`、`scanMaxDetails=60` | 覆盖面 |
 
 无法用选择器表达的场景（专题页、三方播放器等）在报告中注明"人工复核"。
+
+## Windows 运行
+
+```powershell
+# 1 Node 20+ / Chrome（未装可用 Edge 兜底）
+winget install -e --id Google.Chrome
+
+# 2 依赖
+npm i puppeteer-core
+
+# 3 Python 依赖（出 Excel 用）
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install openpyxl pillow
+
+# 4 配置：copy config.example.json config.json，改 site/proxy；chrome 留空即可
+copy config.example.json config.json
+
+# 5 采集 + 出表
+node scripts\run.js --config config.json
+python scripts\report.py --input output\result.json --out output
+```
+
+Windows 注意事项：
+- `chrome` 留空即可，脚本会自动在 `Program Files` / `Program Files (x86)` / `%LOCALAPPDATA%` 找 `chrome.exe`，找不到时回退 `msedge.exe`
+- 出表字体自动探测 `msyh.ttc` / `simhei.ttf` / `simsun.ttc`；也可 `--font C:/Windows/Fonts/msyh.ttc` 指定
+- 截图/索引文件名已做 Windows 非法字符与结尾点/空格清理
+- 失败请求复验用系统 `curl.exe`（Win10 1803+ 自带）；不可用时该项标「未复验」，不影响其他检查
 
 ## 常见失败的处理
 
